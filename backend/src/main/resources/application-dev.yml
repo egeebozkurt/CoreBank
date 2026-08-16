@@ -1,0 +1,7 @@
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/migration-dev
+logging:
+  level:
+    com.corebank: DEBUG
+    org.springframework.security: DEBUG

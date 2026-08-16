@@ -1,0 +1,18 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    clean-disabled: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  jwt:
+    secret: testSecretKeyThatIsAtLeast256BitsLongForHS256Algorithm1234567890
+    expiration-ms: 1800000
+  cors:
+    allowed-origins: http://localhost:5173

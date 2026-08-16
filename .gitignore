@@ -1,0 +1,12 @@
+# Node
+node_modules/
+dist/
+.env
+
+# Java
+target/
+*.jar
+*.war
+.idea/
+.vscode/
+*.iml
