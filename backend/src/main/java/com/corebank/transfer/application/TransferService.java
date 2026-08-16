@@ -1,6 +1,7 @@
 package com.corebank.transfer.application;
 
 import com.corebank.account.application.AccountService;
+import com.corebank.account.application.TransactionService;
 import com.corebank.account.domain.Account;
 import com.corebank.common.BusinessException;
 import com.corebank.common.ErrorCode;
@@ -29,13 +30,16 @@ public class TransferService {
 
     private final TransferRepository transferRepository;
     private final AccountService accountService;
+    private final TransactionService transactionService;
     private final CustomerService customerService;
     private final ApplicationEventPublisher eventPublisher;
 
     public TransferService(TransferRepository transferRepository, AccountService accountService,
-                           CustomerService customerService, ApplicationEventPublisher eventPublisher) {
+                           TransactionService transactionService, CustomerService customerService,
+                           ApplicationEventPublisher eventPublisher) {
         this.transferRepository = transferRepository;
         this.accountService = accountService;
+        this.transactionService = transactionService;
         this.customerService = customerService;
         this.eventPublisher = eventPublisher;
     }
@@ -106,6 +110,12 @@ public class TransferService {
         receiver.credit(request.amount());
         accountService.save(sender);
         accountService.save(receiver);
+
+        String desc = request.description() != null ? request.description() : "Transfer";
+        transactionService.recordDebit(sender.getId(), request.amount(), sender.getBalance(),
+                desc, transfer.getId().toString());
+        transactionService.recordCredit(receiver.getId(), request.amount(), receiver.getBalance(),
+                desc, transfer.getId().toString());
 
         Customer receiverCustomer = customerService.getCustomerById(receiver.getCustomerId());
         UUID receiverUserId = receiverCustomer.getUserId();

@@ -9,6 +9,7 @@ import com.corebank.auth.infrastructure.UserRepository;
 import com.corebank.customer.domain.Customer;
 import com.corebank.customer.domain.KycStatus;
 import com.corebank.customer.infrastructure.CustomerRepository;
+import com.corebank.account.infrastructure.TransactionRepository;
 import com.corebank.notification.infrastructure.NotificationRepository;
 import com.corebank.transfer.infrastructure.TransferRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,6 +35,7 @@ class TransferIntegrationTest extends BaseIntegrationTest {
     @Autowired private CustomerRepository customerRepository;
     @Autowired private AccountRepository accountRepository;
     @Autowired private TransferRepository transferRepository;
+    @Autowired private TransactionRepository transactionRepository;
     @Autowired private NotificationRepository notificationRepository;
 
     private User senderUser;
@@ -44,6 +46,7 @@ class TransferIntegrationTest extends BaseIntegrationTest {
     @BeforeEach
     void setUp() {
         notificationRepository.deleteAll();
+        transactionRepository.deleteAll();
         transferRepository.deleteAll();
         accountRepository.deleteAll();
         customerRepository.deleteAll();

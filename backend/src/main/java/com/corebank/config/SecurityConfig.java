@@ -46,6 +46,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/loans/review-queue").hasRole("STAFF")
                         .requestMatchers(HttpMethod.POST, "/api/v1/loans/*/approve").hasRole("STAFF")
                         .requestMatchers(HttpMethod.POST, "/api/v1/loans/*/reject").hasRole("STAFF")
+                        .requestMatchers("/api/v1/staff/**").hasRole("STAFF")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

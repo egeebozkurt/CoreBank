@@ -61,7 +61,7 @@ describe('Staff Loan Queue', () => {
     renderWithProviders()
 
     await waitFor(() => {
-      expect(screen.getByText('Onay bekleyen kredi basvurusu bulunmamaktadir.')).toBeInTheDocument()
+      expect(screen.getByText('Onay bekleyen kredi başvurusu bulunmamaktadır.')).toBeInTheDocument()
     })
   })
 })

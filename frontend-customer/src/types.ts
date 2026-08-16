@@ -97,3 +97,19 @@ export interface LoanResponse {
   createdAt: string
   reviewedAt: string | null
 }
+
+export interface TransactionResponse {
+  id: string
+  type: 'DEBIT' | 'CREDIT'
+  amount: number
+  balanceAfter: number
+  description: string | null
+  createdAt: string
+}
+
+export interface NotificationResponse {
+  id: string
+  message: string
+  read: boolean
+  createdAt: string
+}

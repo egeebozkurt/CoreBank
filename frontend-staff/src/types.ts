@@ -49,3 +49,32 @@ export interface LoanReviewQueueResponse {
   aiRecommendation: string | null
   createdAt: string
 }
+
+export interface HighRiskLoanItem {
+  id: string
+  customerFirstName: string
+  customerLastName: string
+  requestedAmount: number
+  termMonths: number
+  aiRiskScore: number | null
+  aiRiskSummary: string | null
+  createdAt: string
+}
+
+export interface NotificationResponse {
+  id: string
+  message: string
+  read: boolean
+  createdAt: string
+}
+
+export interface AnalyticsSummaryResponse {
+  totalCustomers: number
+  pendingKycCount: number
+  approvedKycCount: number
+  totalLoanApplications: number
+  totalApprovedLoanVolume: number
+  riskDistribution: Record<string, number>
+  loanStatusSummary: Record<string, number>
+  highRiskLoans: HighRiskLoanItem[]
+}

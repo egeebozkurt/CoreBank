@@ -3,5 +3,156 @@
 @tailwind utilities;
 
 body {
-  @apply bg-gray-50 text-gray-900 min-h-screen;
+  @apply min-h-screen text-gray-900;
+  background: linear-gradient(135deg, #C06520 0%, #D47A30 50%, #E09545 100%);
+  background-attachment: fixed;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0 L40 20 L20 40 L0 20Z' fill='none' stroke='%23ffffff' stroke-width='0.8'/%3E%3C/svg%3E");
+  background-size: 40px 40px;
+  background-repeat: repeat;
+}
+
+@layer components {
+  .btn-primary {
+    @apply w-full rounded-full bg-gray-900 text-white font-semibold py-3 px-6
+           hover:bg-gray-800 hover:shadow-lg hover:-translate-y-0.5
+           active:translate-y-0 transition-all duration-300
+           disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none;
+  }
+  .btn-secondary {
+    @apply rounded-full border-2 border-orange-500 text-orange-600 font-semibold py-3 px-6
+           bg-transparent hover:bg-orange-500 hover:text-white transition-all duration-300
+           hover:-translate-y-0.5 hover:shadow-lg;
+  }
+  .btn-success {
+    @apply w-full rounded-full bg-emerald-600 text-white font-semibold py-3 px-6
+           hover:bg-emerald-700 hover:shadow-lg hover:-translate-y-0.5
+           active:translate-y-0 transition-all duration-300
+           disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none;
+  }
+  .btn-danger {
+    @apply rounded-full bg-red-600 text-white font-semibold py-3 px-6
+           hover:bg-red-700 hover:shadow-lg hover:-translate-y-0.5
+           active:translate-y-0 transition-all duration-300
+           disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none;
+  }
+  .input-field {
+    @apply w-full rounded-full border border-gray-300 px-5 py-3 text-gray-700
+           focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400
+           transition-all duration-200 placeholder-gray-400 bg-white;
+  }
+  .card {
+    @apply bg-white rounded-2xl shadow-2xl;
+  }
+}
+
+/* Auth card accent lines */
+.auth-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #C06520, #D47A30, #E09545, #D47A30, #C06520);
+  background-size: 200% 100%;
+  animation: gradient-slide 4s ease infinite;
+  border-radius: 16px 16px 0 0;
+}
+
+.auth-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(192,101,32,0.15), transparent 40%, transparent 60%, rgba(224,149,69,0.1));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+@keyframes gradient-slide {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Floating background blobs */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-30px) rotate(5deg); }
+}
+
+@keyframes float-reverse {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(30px) rotate(-5deg); }
+}
+
+@keyframes float-diagonal {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  33% { transform: translate(20px, -15px) scale(1.05); }
+  66% { transform: translate(-10px, 10px) scale(0.95); }
+}
+
+.auth-blob-1 {
+  position: absolute;
+  width: 450px;
+  height: 450px;
+  background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 40%, transparent 70%);
+  border-radius: 50%;
+  top: -120px;
+  right: -120px;
+  animation: float 7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.auth-blob-2 {
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(222,170,110,0.3) 0%, rgba(222,170,110,0.1) 40%, transparent 70%);
+  border-radius: 50%;
+  bottom: -100px;
+  left: -100px;
+  animation: float-reverse 9s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.auth-blob-3 {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.04) 50%, transparent 70%);
+  border-radius: 50%;
+  top: 50%;
+  left: -80px;
+  animation: float-diagonal 11s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.auth-blob-4 {
+  position: absolute;
+  width: 250px;
+  height: 250px;
+  background: radial-gradient(circle, rgba(184,115,65,0.2) 0%, rgba(184,115,65,0.06) 50%, transparent 70%);
+  border-radius: 50%;
+  top: 10%;
+  right: 15%;
+  animation: float 13s ease-in-out infinite 3s;
+  pointer-events: none;
 }

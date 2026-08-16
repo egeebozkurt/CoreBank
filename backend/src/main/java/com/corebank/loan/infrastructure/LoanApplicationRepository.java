@@ -27,4 +27,16 @@ public interface LoanApplicationRepository extends JpaRepository<LoanApplication
 
     @Query("select l from LoanApplication l where l.loanStatus = 'PENDING' and l.aiNextRetryAt is not null and l.aiNextRetryAt <= :now")
     List<LoanApplication> findPendingRetries(@Param("now") Instant now);
+
+    @Query("SELECT COALESCE(SUM(l.requestedAmount), 0) FROM LoanApplication l WHERE l.loanStatus = 'APPROVED'")
+    java.math.BigDecimal sumApprovedLoanVolume();
+
+    @Query("SELECT l.aiRiskLevel, COUNT(l) FROM LoanApplication l WHERE l.aiRiskLevel IS NOT NULL GROUP BY l.aiRiskLevel")
+    List<Object[]> countByRiskLevel();
+
+    @Query("SELECT l.loanStatus, COUNT(l) FROM LoanApplication l GROUP BY l.loanStatus")
+    List<Object[]> countByLoanStatus();
+
+    @Query("SELECT l FROM LoanApplication l WHERE l.aiRiskLevel = com.corebank.loan.domain.AiRiskLevel.HIGH AND l.loanStatus = com.corebank.loan.domain.LoanStatus.AI_REVIEWED ORDER BY l.createdAt DESC")
+    List<LoanApplication> findHighRiskPendingReview();
 }

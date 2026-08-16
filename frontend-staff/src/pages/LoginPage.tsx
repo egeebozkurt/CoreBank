@@ -8,8 +8,8 @@ import { setAuth, clearAuth } from '../auth'
 import type { LoginResponse } from '../types'
 
 const schema = z.object({
-  email: z.string().email('Gecerli bir e-posta giriniz.'),
-  password: z.string().min(1, 'Sifre gereklidir.'),
+  email: z.string().email('Geçerli bir e-posta giriniz.'),
+  password: z.string().min(1, 'Şifre gereklidir.'),
 })
 
 type FormData = z.infer<typeof schema>
@@ -27,40 +27,49 @@ export function LoginPage() {
       const res = await api.post<LoginResponse>('/auth/login', data)
       if (res.role !== 'STAFF') {
         clearAuth()
-        setError('Bu panel yalnizca banka personeli icindir.')
+        setError('Bu panel yalnızca banka personeli içindir.')
         return
       }
       setAuth(res.token, res.role)
-      navigate('/staff/kyc')
+      navigate('/staff/dashboard')
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Bir hata olustu.')
+      setError(e instanceof ApiError ? e.message : 'Bir hata oluştu.')
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-800 to-primary-600">
-      <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
-        <h1 className="text-3xl font-bold text-primary-800 mb-2 text-center">CoreBank Staff</h1>
-        <p className="text-gray-500 text-center mb-6">Personel paneline giris yapin</p>
+    <div className="min-h-screen flex items-center justify-center relative z-10 p-4 overflow-hidden">
+      <div className="auth-blob-1" />
+      <div className="auth-blob-2" />
+      <div className="auth-blob-3" />
+      <div className="auth-blob-4" />
 
-        {error && <div className="bg-red-50 text-red-700 px-4 py-3 rounded-lg mb-4">{error}</div>}
+      <div className="auth-card card p-8 w-full max-w-md animate-slide-up relative">
+        <h1 className="text-3xl font-bold text-blue-700 mb-2 text-center">
+          CoreBank
+        </h1>
+        <p className="text-gray-400 text-center text-sm mb-8">Personel Paneli</p>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {error && (
+          <div className="bg-red-50 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">E-posta</label>
-            <input {...register('email')} type="email"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none" />
-            {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>}
+            <label className="text-gray-500 text-sm font-medium mb-1 block">E-posta</label>
+            <input {...register('email')} type="email" className="input-field" />
+            {errors.email && <p className="text-red-500 text-xs mt-1.5">{errors.email.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Sifre</label>
-            <input {...register('password')} type="password"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none" />
-            {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>}
+            <label className="text-gray-500 text-sm font-medium mb-1 block">Şifre</label>
+            <input {...register('password')} type="password" className="input-field" />
+            {errors.password && <p className="text-red-500 text-xs mt-1.5">{errors.password.message}</p>}
           </div>
           <button type="submit" disabled={isSubmitting}
-            className="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2.5 rounded-lg transition disabled:opacity-50">
-            {isSubmitting ? 'Giris yapiliyor...' : 'Giris Yap'}
+            className="w-full rounded-full bg-gray-900 text-white font-semibold py-3 px-6 hover:bg-gray-800 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none">
+            {isSubmitting ? 'Giriş yapılıyor...' : 'Giriş Yap'}
           </button>
         </form>
       </div>

@@ -58,6 +58,10 @@ public class LoanService {
             throw new BusinessException(ErrorCode.ACTIVE_LOAN_APPLICATION_EXISTS);
         }
 
+        eventPublisher.publishEvent(new LoanApplicationSubmittedEvent(
+                loan.getId(), customer.getId(), loan.getRequestedAmount(), loan.getTermMonths(), Instant.now()
+        ));
+
         triggerAiAssessment(loan);
 
         return new LoanApplyResponse(loan.getId(), loan.getLoanStatus().name(), loan.getCreatedAt());
@@ -101,7 +105,7 @@ public class LoanService {
         loan.approve(staffUserId);
         loanRepository.save(loan);
 
-        eventPublisher.publishEvent(new LoanApprovedEvent(loan.getId(), loan.getCustomerId(), Instant.now()));
+        eventPublisher.publishEvent(new LoanApprovedEvent(loan.getId(), loan.getCustomerId(), loan.getRequestedAmount(), Instant.now()));
 
         return new LoanDecisionResponse(loan.getId(), loan.getLoanStatus().name(), loan.getReviewedBy(), loan.getReviewedAt());
     }

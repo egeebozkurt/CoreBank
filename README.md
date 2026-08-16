@@ -104,6 +104,16 @@ frontend-staff/    - React 19, TypeScript, Vite, Tailwind CSS (Personel paneli, 
 - **loan** - Kredi başvurusu, AI risk değerlendirmesi, personel onayı
 - **notification** - Event-driven bildirim sistemi (yalnızca backend)
 
+## Kapsam Dışı Bırakılanlar
+
+3 günlük geliştirme süresinde öncelik finansal bütünlük, concurrency güvenliği ve AI-insan yetki ayrımı gibi kritik konulara verilmiştir. Aşağıdaki özellikler bilinçli olarak kapsam dışı bırakılmıştır:
+
+- **2FA (İki Faktörlü Doğrulama):** Giriş akışı JWT tabanlı tek faktörlü kimlik doğrulama ile çalışır.
+- **WebSocket / SSE Gerçek Zamanlı Bildirim:** Bildirimler polling (React Query `refetchInterval`) ile güncellenir; sunucu-push mekanizması yoktur.
+- **Çoklu Para Birimi / Döviz Kuru:** Tüm hesaplar ve transferler yalnızca TRY cinsindendir.
+- **Sayfalama (Pagination):** Hesap hareketleri ve bildirim listeleri sayfalama olmadan döner.
+- **Gelişmiş Rate Limiting / Brute-Force Koruması:** API düzeyinde istek sınırlaması uygulanmamıştır.
+
 ## Gelecek İyileştirmeler
 
 - Gerçek AI sağlayıcısı entegrasyonu (AiAssessmentClient arayüzü hazır)

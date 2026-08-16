@@ -1,7 +1,10 @@
 package com.corebank.notification.application;
 
+import com.corebank.auth.domain.UserRole;
+import com.corebank.auth.infrastructure.UserRepository;
 import com.corebank.customer.application.CustomerService;
 import com.corebank.customer.domain.Customer;
+import com.corebank.loan.domain.LoanApplicationSubmittedEvent;
 import com.corebank.loan.domain.LoanApprovedEvent;
 import com.corebank.loan.domain.LoanRejectedEvent;
 import com.corebank.notification.domain.Notification;
@@ -21,10 +24,27 @@ public class NotificationEventListener {
     private static final Logger log = LoggerFactory.getLogger(NotificationEventListener.class);
     private final NotificationRepository notificationRepository;
     private final CustomerService customerService;
+    private final UserRepository userRepository;
 
-    public NotificationEventListener(NotificationRepository notificationRepository, CustomerService customerService) {
+    public NotificationEventListener(NotificationRepository notificationRepository,
+                                     CustomerService customerService,
+                                     UserRepository userRepository) {
         this.notificationRepository = notificationRepository;
         this.customerService = customerService;
+        this.userRepository = userRepository;
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void onLoanApplicationSubmitted(LoanApplicationSubmittedEvent event) {
+        Customer customer = customerService.getCustomerById(event.customerId());
+        String message = String.format("Yeni kredi başvurusu: %s %s - %.2f TRY, %d ay",
+                customer.getFirstName(), customer.getLastName(),
+                event.requestedAmount(), event.termMonths());
+        userRepository.findByRole(UserRole.STAFF).forEach(staff ->
+                notificationRepository.save(new Notification(staff.getId(), message))
+        );
+        log.info("Loan application notification created for staff users, loan {}", event.loanId());
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)

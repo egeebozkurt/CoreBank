@@ -8,8 +8,8 @@ import { setAuth, clearAuth } from '../auth'
 import type { LoginResponse } from '../types'
 
 const schema = z.object({
-  email: z.string().email('Gecerli bir e-posta giriniz.'),
-  password: z.string().min(1, 'Sifre gereklidir.'),
+  email: z.string().email('Geçerli bir e-posta giriniz.'),
+  password: z.string().min(1, 'Şifre gereklidir.'),
 })
 
 type FormData = z.infer<typeof schema>
@@ -27,45 +27,56 @@ export function LoginPage() {
       const res = await api.post<LoginResponse>('/auth/login', data)
       if (res.role !== 'CUSTOMER') {
         clearAuth()
-        setError('Bu uygulama yalnizca musteriler icindir.')
+        setError('Bu uygulama yalnızca müşteriler içindir.')
         return
       }
       setAuth(res.token, res.role)
       navigate('/dashboard')
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Bir hata olustu.')
+      setError(e instanceof ApiError ? e.message : 'Bir hata oluştu.')
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-800 to-primary-600">
-      <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
-        <h1 className="text-3xl font-bold text-primary-800 mb-2 text-center">CoreBank</h1>
-        <p className="text-gray-500 text-center mb-6">Hesabiniza giris yapin</p>
+    <div className="min-h-screen flex items-center justify-center relative z-10 p-4 overflow-hidden">
+      <div className="auth-blob-1" />
+      <div className="auth-blob-2" />
+      <div className="auth-blob-3" />
+      <div className="auth-blob-4" />
 
-        {error && <div className="bg-red-50 text-red-700 px-4 py-3 rounded-lg mb-4">{error}</div>}
+      <div className="auth-card card px-10 py-12 w-full max-w-lg animate-slide-up relative">
+        <h1 className="text-3xl font-bold text-orange-700 mb-3 text-center">
+          CoreBank
+        </h1>
+        <p className="text-gray-400 text-center text-base mb-10">İnternet Şubemize Hoş Geldiniz</p>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {error && (
+          <div className="bg-red-50 text-red-700 px-4 py-3 rounded-xl mb-5 text-sm">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">E-posta</label>
-            <input {...register('email')} type="email"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none" />
-            {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>}
+            <label className="text-gray-500 text-sm font-medium mb-1.5 block">E-posta</label>
+            <input {...register('email')} type="email" className="input-field" placeholder="E-posta adresiniz" />
+            {errors.email && <p className="text-red-500 text-xs mt-1.5">{errors.email.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Sifre</label>
-            <input {...register('password')} type="password"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none" />
-            {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>}
+            <label className="text-gray-500 text-sm font-medium mb-1.5 block">Şifre</label>
+            <input {...register('password')} type="password" className="input-field" placeholder="Şifreniz" />
+            {errors.password && <p className="text-red-500 text-xs mt-1.5">{errors.password.message}</p>}
           </div>
-          <button type="submit" disabled={isSubmitting}
-            className="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2.5 rounded-lg transition disabled:opacity-50">
-            {isSubmitting ? 'Giris yapiliyor...' : 'Giris Yap'}
+          <button type="submit" disabled={isSubmitting} className="btn-primary text-base py-3.5">
+            {isSubmitting ? 'Giriş yapılıyor...' : 'GİRİŞ YAP'}
           </button>
         </form>
 
-        <p className="text-center text-sm text-gray-500 mt-4">
-          Hesabiniz yok mu? <Link to="/register" className="text-primary-600 hover:underline">Kayit olun</Link>
+        <p className="text-center text-sm text-gray-500 mt-8">
+          Hesabınız yok mu?{' '}
+          <Link to="/register" className="text-orange-600 hover:text-orange-800 font-semibold underline underline-offset-2">
+            Kayıt olun
+          </Link>
         </p>
       </div>
     </div>

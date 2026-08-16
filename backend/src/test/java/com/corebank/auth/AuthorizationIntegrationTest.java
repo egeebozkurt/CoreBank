@@ -3,6 +3,7 @@ package com.corebank.auth;
 import com.corebank.BaseIntegrationTest;
 import com.corebank.account.domain.Account;
 import com.corebank.account.infrastructure.AccountRepository;
+import com.corebank.account.infrastructure.TransactionRepository;
 import com.corebank.auth.domain.User;
 import com.corebank.auth.domain.UserRole;
 import com.corebank.auth.infrastructure.UserRepository;
@@ -27,6 +28,7 @@ class AuthorizationIntegrationTest extends BaseIntegrationTest {
     @Autowired private UserRepository userRepository;
     @Autowired private CustomerRepository customerRepository;
     @Autowired private AccountRepository accountRepository;
+    @Autowired private TransactionRepository transactionRepository;
     @Autowired private LoanApplicationRepository loanRepository;
 
     private User customer1User;
@@ -35,6 +37,7 @@ class AuthorizationIntegrationTest extends BaseIntegrationTest {
     @BeforeEach
     void setUp() {
         loanRepository.deleteAll();
+        transactionRepository.deleteAll();
         accountRepository.deleteAll();
         customerRepository.deleteAll();
         userRepository.deleteAll();

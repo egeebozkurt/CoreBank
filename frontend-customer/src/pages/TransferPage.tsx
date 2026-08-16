@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -7,9 +7,9 @@ import { api, ApiError } from '../api'
 import type { AccountResponse, TransferResponse } from '../types'
 
 const schema = z.object({
-  senderAccountId: z.string().min(1, 'Gonderici hesap secilmelidir.'),
-  receiverIban: z.string().min(1, 'Alici IBAN gereklidir.'),
-  amount: z.coerce.number().min(0.01, 'Tutar en az 0.01 olmalidir.'),
+  senderAccountId: z.string().min(1, 'Gönderici hesap seçilmelidir.'),
+  receiverIban: z.string().min(1, 'Alıcı IBAN gereklidir.'),
+  amount: z.coerce.number().min(0.01, 'Tutar en az 0.01 olmalıdır.'),
   description: z.string().optional(),
 })
 
@@ -19,6 +19,7 @@ export function TransferPage() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<TransferResponse | null>(null)
   const isSubmittingRef = useRef(false)
+  const queryClient = useQueryClient()
 
   const accountsQuery = useQuery({
     queryKey: ['accounts'],
@@ -47,62 +48,71 @@ export function TransferPage() {
       setSuccess(res)
       reset()
       accountsQuery.refetch()
+      queryClient.invalidateQueries({ queryKey: ['notifications'] })
+      queryClient.invalidateQueries({ queryKey: ['notifications-unread'] })
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Bir hata olustu.')
+      setError(e instanceof ApiError ? e.message : 'Bir hata oluştu.')
     } finally {
       isSubmittingRef.current = false
     }
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">Para Transferi</h1>
+    <div className="animate-slide-up max-w-lg mx-auto">
+      <div className="card p-8">
+        <h1 className="text-2xl font-bold text-gray-900 mb-2 text-center">Para Transferi</h1>
+        <p className="text-gray-400 text-sm text-center mb-6">Hesaplar arası para gönderin</p>
 
-      {error && <div className="bg-red-50 text-red-700 px-4 py-3 rounded-lg mb-4">{error}</div>}
-      {success && (
-        <div className="bg-green-50 text-green-700 px-4 py-3 rounded-lg mb-4">
-          Transfer basarili! {success.amount.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TRY gonderildi.
-        </div>
-      )}
+        {error && (
+          <div className="bg-red-50 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
+            {error}
+          </div>
+        )}
+        {success && (
+          <div className="bg-emerald-50 text-emerald-700 px-4 py-3 rounded-xl mb-4 text-sm">
+            Transfer başarılı! {success.amount.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TRY gönderildi.
+          </div>
+        )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-xl shadow p-6 space-y-4 max-w-lg">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Gonderici Hesap</label>
-          <select {...register('senderAccountId')}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none">
-            <option value="">Hesap seciniz</option>
-            {accountsQuery.data?.map(acc => (
-              <option key={acc.id} value={acc.id}>
-                {acc.iban} - {acc.balance.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} {acc.currency}
-              </option>
-            ))}
-          </select>
-          {errors.senderAccountId && <p className="text-red-500 text-sm mt-1">{errors.senderAccountId.message}</p>}
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Alici IBAN</label>
-          <input {...register('receiverIban')}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
-            placeholder="TR..." />
-          {errors.receiverIban && <p className="text-red-500 text-sm mt-1">{errors.receiverIban.message}</p>}
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Tutar (TRY)</label>
-          <input {...register('amount')} type="number" step="0.01"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none" />
-          {errors.amount && <p className="text-red-500 text-sm mt-1">{errors.amount.message}</p>}
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Aciklama</label>
-          <input {...register('description')}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
-            placeholder="Opsiyonel" />
-        </div>
-        <button type="submit" disabled={isSubmitting}
-          className="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2.5 rounded-lg transition disabled:opacity-50">
-          {isSubmitting ? 'Gonderiliyor...' : 'Transfer Yap'}
-        </button>
-      </form>
+        {accountsQuery.isLoading && (
+          <div className="flex items-center justify-center py-6 gap-2">
+            <div className="w-4 h-4 rounded-full bg-gray-300 animate-pulse" />
+            <p className="text-gray-400 text-sm">Hesaplar yükleniyor...</p>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          <div>
+            <label className="text-gray-500 text-sm font-medium mb-1 block">Gönderici Hesap</label>
+            <select {...register('senderAccountId')} className="input-field pr-10">
+              <option value="">Hesap seçiniz</option>
+              {accountsQuery.data?.map(acc => (
+                <option key={acc.id} value={acc.id}>
+                  {acc.iban} - {acc.balance.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} {acc.currency}
+                </option>
+              ))}
+            </select>
+            {errors.senderAccountId && <p className="text-red-500 text-xs mt-1.5">{errors.senderAccountId.message}</p>}
+          </div>
+          <div>
+            <label className="text-gray-500 text-sm font-medium mb-1 block">Alıcı IBAN</label>
+            <input {...register('receiverIban')} className="input-field" placeholder="TR..." />
+            {errors.receiverIban && <p className="text-red-500 text-xs mt-1.5">{errors.receiverIban.message}</p>}
+          </div>
+          <div>
+            <label className="text-gray-500 text-sm font-medium mb-1 block">Tutar (TRY)</label>
+            <input {...register('amount')} type="number" step="0.01" className="input-field" />
+            {errors.amount && <p className="text-red-500 text-xs mt-1.5">{errors.amount.message}</p>}
+          </div>
+          <div>
+            <label className="text-gray-500 text-sm font-medium mb-1 block">Açıklama</label>
+            <input {...register('description')} className="input-field" placeholder="Opsiyonel" />
+          </div>
+          <button type="submit" disabled={isSubmitting} className="btn-primary">
+            {isSubmitting ? 'Gönderiliyor...' : 'Transfer Yap'}
+          </button>
+        </form>
+      </div>
     </div>
   )
 }

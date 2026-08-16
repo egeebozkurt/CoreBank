@@ -8,6 +8,7 @@ import com.corebank.common.ErrorCode;
 import com.corebank.customer.application.CustomerService;
 import com.corebank.customer.domain.Customer;
 import com.corebank.customer.domain.CustomerApprovedEvent;
+import com.corebank.loan.domain.LoanApprovedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -28,10 +29,13 @@ public class AccountService {
     private static final Logger log = LoggerFactory.getLogger(AccountService.class);
     private final AccountRepository accountRepository;
     private final CustomerService customerService;
+    private final TransactionService transactionService;
 
-    public AccountService(AccountRepository accountRepository, CustomerService customerService) {
+    public AccountService(AccountRepository accountRepository, CustomerService customerService,
+                          TransactionService transactionService) {
         this.accountRepository = accountRepository;
         this.customerService = customerService;
+        this.transactionService = transactionService;
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -42,6 +46,23 @@ public class AccountService {
         } catch (DataIntegrityViolationException e) {
             log.info("Account already exists for customer {}", event.customerId());
         }
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void onLoanApproved(LoanApprovedEvent event) {
+        List<Account> accounts = accountRepository.findByCustomerId(event.customerId());
+        if (accounts.isEmpty()) {
+            log.warn("No account found for customer {} during loan disbursement", event.customerId());
+            return;
+        }
+        Account account = accounts.get(0);
+        account.credit(event.amount());
+        accountRepository.save(account);
+
+        transactionService.recordCredit(account.getId(), event.amount(), account.getBalance(),
+                "Kredi onayı", event.loanId().toString());
+        log.info("Loan {} disbursed {} TRY to account {}", event.loanId(), event.amount(), account.getId());
     }
 
     @Transactional
@@ -77,12 +98,22 @@ public class AccountService {
         accountRepository.save(account);
     }
 
-    private String generateIban() {
+    String generateIban() {
         Random random = new Random();
-        StringBuilder sb = new StringBuilder("TR");
-        for (int i = 0; i < 24; i++) {
-            sb.append(random.nextInt(10));
+        String bankCode = "00061";
+        String reserve = "0";
+        StringBuilder accountNumber = new StringBuilder();
+        for (int i = 0; i < 16; i++) {
+            accountNumber.append(random.nextInt(10));
         }
-        return sb.toString();
+        String bban = bankCode + reserve + accountNumber;
+        // T=29, R=27 → append "292700" for TR00
+        String numeric = bban + "292700";
+        int remainder = 0;
+        for (char c : numeric.toCharArray()) {
+            remainder = (remainder * 10 + (c - '0')) % 97;
+        }
+        int checkDigits = 98 - remainder;
+        return String.format("TR%02d%s", checkDigits, bban);
     }
 }

@@ -15,4 +15,6 @@ public interface CustomerRepository extends JpaRepository<Customer, UUID> {
     boolean existsByUserId(UUID userId);
     boolean existsByIdentityNumber(String identityNumber);
     List<Customer> findByKycStatus(KycStatus kycStatus);
+
+    long countByKycStatus(KycStatus kycStatus);
 }

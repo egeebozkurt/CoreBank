@@ -30,7 +30,7 @@ describe('TransferPage', () => {
   it('renders transfer form with required fields', () => {
     renderWithProviders()
     expect(screen.getByText('Para Transferi')).toBeInTheDocument()
-    expect(screen.getByText('Alici IBAN')).toBeInTheDocument()
+    expect(screen.getByText('Alıcı IBAN')).toBeInTheDocument()
     expect(screen.getByText('Tutar (TRY)')).toBeInTheDocument()
   })
 
