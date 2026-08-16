@@ -1,11 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { clearAuth, getRole } from '../auth'
+import { useQueryClient } from '@tanstack/react-query'
+import { clearAuth } from '../auth'
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
-  const role = getRole()
+  const queryClient = useQueryClient()
 
   const handleLogout = () => {
+    queryClient.clear()
     clearAuth()
     navigate('/login')
   }
@@ -17,20 +19,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-8">
               <span className="text-xl font-bold tracking-wide">CoreBank</span>
-              {role === 'CUSTOMER' && (
-                <>
-                  <Link to="/dashboard" className="hover:text-primary-200 transition">Dashboard</Link>
-                  <Link to="/profile" className="hover:text-primary-200 transition">Profil</Link>
-                  <Link to="/transfer" className="hover:text-primary-200 transition">Transfer</Link>
-                  <Link to="/loans" className="hover:text-primary-200 transition">Krediler</Link>
-                </>
-              )}
-              {role === 'STAFF' && (
-                <>
-                  <Link to="/staff/kyc" className="hover:text-primary-200 transition">KYC Onay</Link>
-                  <Link to="/staff/loans" className="hover:text-primary-200 transition">Kredi Onay</Link>
-                </>
-              )}
+              <Link to="/dashboard" className="hover:text-primary-200 transition">Dashboard</Link>
+              <Link to="/profile" className="hover:text-primary-200 transition">Profil</Link>
+              <Link to="/transfer" className="hover:text-primary-200 transition">Transfer</Link>
+              <Link to="/loans" className="hover:text-primary-200 transition">Krediler</Link>
             </div>
             <button
               onClick={handleLogout}

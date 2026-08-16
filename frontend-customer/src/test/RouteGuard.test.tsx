@@ -38,14 +38,14 @@ describe('RouteGuard', () => {
     expect(screen.getByText('Dashboard')).toBeInTheDocument()
   })
 
-  it('redirects CUSTOMER trying to access STAFF route', () => {
+  it('redirects STAFF trying to access CUSTOMER route', () => {
     sessionStorage.setItem('token', 'test-token')
-    sessionStorage.setItem('role', 'CUSTOMER')
+    sessionStorage.setItem('role', 'STAFF')
     render(
-      <MemoryRouter initialEntries={['/staff/kyc']}>
+      <MemoryRouter initialEntries={['/dashboard']}>
         <Routes>
-          <Route path="/staff/kyc" element={
-            <RouteGuard allowedRole="STAFF"><div>Staff KYC</div></RouteGuard>
+          <Route path="/dashboard" element={
+            <RouteGuard allowedRole="CUSTOMER"><div>Dashboard</div></RouteGuard>
           } />
           <Route path="/login" element={<div>Login Page</div>} />
         </Routes>

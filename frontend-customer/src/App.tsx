@@ -7,8 +7,6 @@ import { DashboardPage } from './pages/DashboardPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { TransferPage } from './pages/TransferPage'
 import { LoansPage } from './pages/LoansPage'
-import { StaffKycPage } from './pages/StaffKycPage'
-import { StaffLoansPage } from './pages/StaffLoansPage'
 
 export default function App() {
   return (
@@ -33,16 +31,6 @@ export default function App() {
       <Route path="/loans" element={
         <RouteGuard allowedRole="CUSTOMER">
           <Layout><LoansPage /></Layout>
-        </RouteGuard>
-      } />
-      <Route path="/staff/kyc" element={
-        <RouteGuard allowedRole="STAFF">
-          <Layout><StaffKycPage /></Layout>
-        </RouteGuard>
-      } />
-      <Route path="/staff/loans" element={
-        <RouteGuard allowedRole="STAFF">
-          <Layout><StaffLoansPage /></Layout>
         </RouteGuard>
       } />
       <Route path="*" element={<Navigate to="/login" replace />} />

@@ -26,23 +26,33 @@ cd backend
 
 Backend `http://localhost:8080` adresinde çalışır.
 
-### 3. Frontend Çalıştırma
+### 3. Müşteri Uygulaması (frontend-customer)
 
 ```bash
-cd frontend
+cd frontend-customer
 npm install
 npm run dev
 ```
 
-Frontend `http://localhost:5173` adresinde çalışır.
+Müşteri uygulaması `http://localhost:5173` adresinde çalışır.
+
+### 4. Personel Paneli (frontend-staff)
+
+```bash
+cd frontend-staff
+npm install
+npm run dev
+```
+
+Personel paneli `http://localhost:5174` adresinde çalışır.
 
 ## Demo Kullanıcıları
 
-| Kullanıcı | Email | Şifre | Rol | Durum |
-|---|---|---|---|---|
-| Staff | staff@corebank.com | password123 | STAFF | - |
-| Onaylı Müşteri | customer@corebank.com | password123 | CUSTOMER | KYC: Onaylı, Bakiye: 5.000 TRY |
-| Bekleyen Müşteri | pending@corebank.com | password123 | CUSTOMER | KYC: Beklemede |
+| Kullanıcı | Email | Şifre | Rol | Uygulama | Durum |
+|---|---|---|---|---|---|
+| Staff | staff@corebank.com | password123 | STAFF | localhost:5174 | - |
+| Onaylı Müşteri | customer@corebank.com | password123 | CUSTOMER | localhost:5173 | KYC: Onaylı, Bakiye: 5.000 TRY |
+| Bekleyen Müşteri | pending@corebank.com | password123 | CUSTOMER | localhost:5173 | KYC: Beklemede |
 
 ## Test Komutları
 
@@ -58,14 +68,21 @@ Testler Testcontainers ile PostgreSQL kullanır. Docker'ın çalışıyor olmas�
 ### Frontend Testleri
 
 ```bash
-cd frontend
+cd frontend-customer
+npm run test
+
+cd frontend-staff
 npm run test
 ```
 
 ### Frontend Type Check ve Build
 
 ```bash
-cd frontend
+cd frontend-customer
+npm run typecheck
+npm run build
+
+cd frontend-staff
 npm run typecheck
 npm run build
 ```
@@ -73,8 +90,9 @@ npm run build
 ## Proje Yapısı
 
 ```
-backend/     - Spring Boot 3.x, Java 21, Maven
-frontend/    - React 19, TypeScript, Vite, Tailwind CSS
+backend/           - Spring Boot 3.x, Java 21, Maven
+frontend-customer/ - React 19, TypeScript, Vite, Tailwind CSS (Müşteri uygulaması, port 5173)
+frontend-staff/    - React 19, TypeScript, Vite, Tailwind CSS (Personel paneli, port 5174)
 ```
 
 ### Backend Modülleri

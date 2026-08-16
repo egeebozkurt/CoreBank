@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { api, ApiError } from '../api'
-import { setAuth } from '../auth'
+import { setAuth, clearAuth } from '../auth'
 import type { LoginResponse } from '../types'
 
 const schema = z.object({
@@ -25,8 +25,13 @@ export function LoginPage() {
     setError(null)
     try {
       const res = await api.post<LoginResponse>('/auth/login', data)
+      if (res.role !== 'STAFF') {
+        clearAuth()
+        setError('Bu panel yalnizca banka personeli icindir.')
+        return
+      }
       setAuth(res.token, res.role)
-      navigate(res.role === 'STAFF' ? '/staff/kyc' : '/dashboard')
+      navigate('/staff/kyc')
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Bir hata olustu.')
     }
@@ -35,8 +40,8 @@ export function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-800 to-primary-600">
       <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
-        <h1 className="text-3xl font-bold text-primary-800 mb-2 text-center">CoreBank</h1>
-        <p className="text-gray-500 text-center mb-6">Hesabiniza giris yapin</p>
+        <h1 className="text-3xl font-bold text-primary-800 mb-2 text-center">CoreBank Staff</h1>
+        <p className="text-gray-500 text-center mb-6">Personel paneline giris yapin</p>
 
         {error && <div className="bg-red-50 text-red-700 px-4 py-3 rounded-lg mb-4">{error}</div>}
 
@@ -58,10 +63,6 @@ export function LoginPage() {
             {isSubmitting ? 'Giris yapiliyor...' : 'Giris Yap'}
           </button>
         </form>
-
-        <p className="text-center text-sm text-gray-500 mt-4">
-          Hesabiniz yok mu? <Link to="/register" className="text-primary-600 hover:underline">Kayit olun</Link>
-        </p>
       </div>
     </div>
   )
