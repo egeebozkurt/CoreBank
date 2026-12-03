@@ -1,6 +1,7 @@
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+﻿import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { clearAuth } from '../auth'
+import { clearAuth, isDemoMode } from '../auth'
+import { resetCustomerDemoState } from '../demoApi'
 import { NotificationBell } from './NotificationBell'
 
 const navLinks = [
@@ -14,6 +15,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
   const location = useLocation()
   const queryClient = useQueryClient()
+  const demo = isDemoMode()
 
   const handleLogout = () => {
     queryClient.clear()
@@ -21,8 +23,38 @@ export function Layout({ children }: { children: React.ReactNode }) {
     navigate('/login')
   }
 
+  const handleResetDemo = () => {
+    resetCustomerDemoState()
+    queryClient.invalidateQueries()
+  }
+
   return (
     <div className="min-h-screen p-6 lg:p-8">
+      {demo && (
+        <div className="max-w-[1600px] mx-auto mb-4 bg-orange-50 border border-orange-200 text-orange-900 rounded-2xl px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+          <div>
+            <span className="font-semibold">Demo Modu (Örnek Veriler):</span> Tüm işlemler tarayıcınızda (LocalStorage) simüle edilir; gerçek banka işlemi yapılmaz.
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleResetDemo}
+              className="px-3 py-1.5 rounded-lg bg-white border border-orange-300 text-orange-800 hover:bg-orange-100 font-medium text-xs transition"
+            >
+              Demo Verilerini Sıfırla
+            </button>
+            <a
+              href="https://corebank-staff.netlify.app"
+              target="_blank"
+              rel="noreferrer"
+              className="px-3 py-1.5 rounded-lg bg-orange-600 text-white hover:bg-orange-700 font-medium text-xs transition"
+            >
+              Personel Paneli →
+            </a>
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 max-w-[1600px] mx-auto">
 
         {/* Left Sidebar */}

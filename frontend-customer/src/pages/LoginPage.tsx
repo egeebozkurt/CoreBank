@@ -1,10 +1,10 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, ApiError } from '../api'
-import { setAuth, clearAuth } from '../auth'
+import { setAuth, clearAuth, startCustomerDemoAuth } from '../auth'
 import type { LoginResponse } from '../types'
 
 const schema = z.object({
@@ -37,6 +37,11 @@ export function LoginPage() {
     }
   }
 
+  const handleDemoLogin = () => {
+    startCustomerDemoAuth()
+    navigate('/dashboard')
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center relative z-10 p-4 overflow-hidden">
       <div className="auth-blob-1" />
@@ -48,7 +53,28 @@ export function LoginPage() {
         <h1 className="text-3xl font-bold text-orange-700 mb-3 text-center">
           CoreBank
         </h1>
-        <p className="text-gray-400 text-center text-base mb-10">İnternet Şubemize Hoş Geldiniz</p>
+        <p className="text-gray-400 text-center text-base mb-8">İnternet Şubemize Hoş Geldiniz</p>
+
+        <div className="mb-8 p-4 rounded-2xl bg-orange-50 border border-orange-200 text-center space-y-3">
+          <p className="text-xs text-orange-800 font-medium">
+            Hesap oluşturmadan arayüzü incelemek için Demo Modu'nu kullanabilirsiniz. Veriler tarayıcıda (LocalStorage) örnek olarak saklanır; gerçek banka işlemi yapılmaz.
+          </p>
+          <button
+            type="button"
+            onClick={handleDemoLogin}
+            className="w-full rounded-full bg-orange-600 text-white font-semibold py-3 px-6 hover:bg-orange-700 transition-all duration-200 shadow-sm"
+          >
+            Demo Olarak Devam Et (Kayıt Gerektirmez)
+          </button>
+          <a
+            href="https://corebank-staff.netlify.app"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-block text-xs text-orange-700 hover:underline font-medium"
+          >
+            Personel Demo Panelini Aç →
+          </a>
+        </div>
 
         {error && (
           <div className="bg-red-50 text-red-700 px-4 py-3 rounded-xl mb-5 text-sm">

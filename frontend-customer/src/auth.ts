@@ -1,3 +1,5 @@
+﻿export const DEMO_TOKEN = 'demo-token'
+
 export function getToken(): string | null {
   return sessionStorage.getItem('token')
 }
@@ -9,6 +11,14 @@ export function getRole(): string | null {
 export function setAuth(token: string, role: string) {
   sessionStorage.setItem('token', token)
   sessionStorage.setItem('role', role)
+}
+
+export function startCustomerDemoAuth() {
+  setAuth(DEMO_TOKEN, 'CUSTOMER')
+}
+
+export function isDemoMode(): boolean {
+  return getToken() === DEMO_TOKEN
 }
 
 export function clearAuth() {

@@ -1,4 +1,6 @@
-import type { ErrorResponse } from './types'
+﻿import type { ErrorResponse } from './types'
+import { isDemoMode } from './auth'
+import { demoGet, demoPost } from './demoApi'
 
 const BASE_URL = '/api/v1'
 
@@ -11,6 +13,20 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  if (isDemoMode()) {
+    try {
+      const method = (options.method || 'GET').toUpperCase()
+      if (method === 'POST') {
+        const parsed = options.body ? JSON.parse(String(options.body)) : undefined
+        return await demoPost<T>(path, parsed)
+      }
+      return await demoGet<T>(path)
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'Demo işlem hatası.'
+      throw new ApiError('DEMO_ERROR', message)
+    }
+  }
+
   const token = sessionStorage.getItem('token')
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',

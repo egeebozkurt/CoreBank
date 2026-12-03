@@ -1,6 +1,7 @@
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+﻿import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { clearAuth } from '../auth'
+import { clearAuth, isDemoMode } from '../auth'
+import { resetStaffDemoState } from '../demoApi'
 import { NotificationBell } from './NotificationBell'
 
 const navLinks = [
@@ -13,11 +14,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
   const location = useLocation()
   const queryClient = useQueryClient()
+  const demo = isDemoMode()
 
   const handleLogout = () => {
     queryClient.clear()
     clearAuth()
     navigate('/login')
+  }
+
+  const handleResetDemo = () => {
+    resetStaffDemoState()
+    queryClient.invalidateQueries()
   }
 
   return (
@@ -58,6 +65,32 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </nav>
+      {demo && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+          <div className="bg-blue-50 border border-blue-200 text-blue-900 rounded-2xl px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+            <div>
+              <span className="font-semibold">Demo Modu (Örnek Veriler):</span> KYC ve kredi onayları tarayıcınızda (LocalStorage) simüle edilir; gerçek banka işlemi yapılmaz.
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleResetDemo}
+                className="px-3 py-1.5 rounded-lg bg-white border border-blue-300 text-blue-800 hover:bg-blue-100 font-medium text-xs transition"
+              >
+                Demo Verilerini Sıfırla
+              </button>
+              <a
+                href="https://corebank-customer.netlify.app"
+                target="_blank"
+                rel="noreferrer"
+                className="px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 font-medium text-xs transition"
+              >
+                Müşteri Paneli →
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
       <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {children}
       </main>

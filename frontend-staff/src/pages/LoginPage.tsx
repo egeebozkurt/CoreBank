@@ -1,10 +1,10 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useNavigate } from 'react-router-dom'
 import { api, ApiError } from '../api'
-import { setAuth, clearAuth } from '../auth'
+import { setAuth, clearAuth, startStaffDemoAuth } from '../auth'
 import type { LoginResponse } from '../types'
 
 const schema = z.object({
@@ -37,6 +37,11 @@ export function LoginPage() {
     }
   }
 
+  const handleDemoLogin = () => {
+    startStaffDemoAuth()
+    navigate('/staff/dashboard')
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center relative z-10 p-4 overflow-hidden">
       <div className="auth-blob-1" />
@@ -48,7 +53,28 @@ export function LoginPage() {
         <h1 className="text-3xl font-bold text-blue-700 mb-2 text-center">
           CoreBank
         </h1>
-        <p className="text-gray-400 text-center text-sm mb-8">Personel Paneli</p>
+        <p className="text-gray-400 text-center text-sm mb-6">Personel Paneli</p>
+
+        <div className="mb-6 p-4 rounded-2xl bg-blue-50 border border-blue-200 text-center space-y-3">
+          <p className="text-xs text-blue-900 font-medium">
+            Hesap oluşturmadan personel panelini incelemek için Demo Modu'nu kullanabilirsiniz. Veriler tarayıcıda (LocalStorage) örnek olarak saklanır; gerçek banka işlemi yapılmaz.
+          </p>
+          <button
+            type="button"
+            onClick={handleDemoLogin}
+            className="w-full rounded-full bg-blue-600 text-white font-semibold py-3 px-6 hover:bg-blue-700 transition-all duration-200 shadow-sm"
+          >
+            Demo Olarak Devam Et (Kayıt Gerektirmez)
+          </button>
+          <a
+            href="https://corebank-customer.netlify.app"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-block text-xs text-blue-700 hover:underline font-medium"
+          >
+            Müşteri Demo Panelini Aç →
+          </a>
+        </div>
 
         {error && (
           <div className="bg-red-50 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
